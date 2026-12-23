@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard | Sample trading dashboard by Axiomyra</title>
+<meta name="description" content="A design example of a trading dashboard and portfolio overview. All companies and prices are invented.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--indigo:#26215C;--deep:#17133F;--mid:#3C3489;--line:#7F77DD;--pale:#EEEDFE;--teal:#5DCAA5;--ink:#26215C;--soft:#5A5588;--page:#F6F6FB;--card:#fff;--rule:#E3E2F1;--up:#0F6E56;--down:#B3261E;--series:#5B50C8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.5 'Space Grotesk',system-ui,sans-serif}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}ul{list-style:none}
+h1{font:600 26px/1.2 Syne,'Space Grotesk',sans-serif;letter-spacing:-.01em}
+h2{font-weight:500;font-size:17px;line-height:1.3}
+a{color:var(--mid);text-underline-offset:4px}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mid);outline-offset:2px;border-radius:6px}
+.hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:8px;z-index:9;background:#fff;padding:10px 14px}
+.soft{color:var(--soft)}.small{font-size:13.5px}
+
+/* always visible label, then the header */
+.notice{position:sticky;top:0;z-index:5;background:var(--pale);border-bottom:1px solid #CECBF6;text-align:center;font-weight:500;font-size:14px;padding:6px 16px}
+header{background:var(--deep);color:var(--pale)}
+.in{max-width:1440px;margin:auto;padding:0 32px}
+header .in{display:flex;align-items:center;gap:12px 36px;min-height:64px}
+header :focus-visible{outline-color:var(--teal)}
+.brand{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:inherit;text-decoration:none;font:600 21px/1 Syne,sans-serif}.brand svg{width:30px}
+nav{display:flex;gap:4px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;color:inherit;text-decoration:none}
+nav a:hover{background:#FFFFFF14}nav a[aria-current]{background:var(--mid);font-weight:500}
+.states{display:flex;align-items:center;gap:10px;margin:0 0 0 auto;padding:0;border:0;font-size:14px}
+.group{display:inline-flex;gap:2px;padding:3px;border-radius:9px}
+.group button{min-height:34px;padding:0 12px;border:0;border-radius:6px;background:none}
+.states .group{border:1px solid #7F77DD80}.states button:not([aria-pressed=true]):hover{background:#FFFFFF14}.states [aria-pressed=true]{background:var(--pale);color:var(--deep);font-weight:500}
+
+main{padding-top:20px!important;padding-bottom:40px!important;outline:0}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:20px 24px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin-bottom:12px}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.stack{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+
+/* figures */
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--soft)}
+.delta{white-space:nowrap}.delta i{font-style:normal;font-size:.7em;margin-right:.35em;vertical-align:.12em}
+.lead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 48px}
+.lead dt{color:var(--soft)}
+.lead dd{font-weight:500;line-height:1.15;letter-spacing:-.015em}
+.hero dd{font-size:52px}.today dd{font-size:34px;padding-bottom:5px}.today small{font-size:20px;letter-spacing:0}.delta small{margin-left:.4em}
+.total{margin-left:auto}.total dd{font-size:18px;letter-spacing:0;padding-bottom:9px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 32px}
+.stats dt{color:var(--soft)}.stats dd{font-weight:500;font-size:24px;line-height:1.3}.stats div:first-child dd{font-size:32px;line-height:1.1}.stats small{font-size:15px}
+
+/* chart */
+.ranges{background:var(--page)}.ranges button:not([aria-pressed=true]):hover{background:var(--pale)}.ranges [aria-pressed=true]{background:var(--mid);color:#fff;font-weight:500}
+.chartbar{margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--rule)}
+.chart{position:relative;touch-action:pan-y;cursor:crosshair}
+.chart svg{display:block;width:100%}
+.chart text{fill:var(--soft);font-size:12.5px;font-variant-numeric:tabular-nums}
+.tip{position:absolute;top:4px;pointer-events:none;background:var(--deep);color:#fff;border-radius:8px;padding:8px 12px;font-size:13.5px;line-height:1.4;white-space:nowrap}
+.tip b{display:block;font-weight:500;font-size:16px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--mid);width:fit-content;padding:4px 0}
+.rows{max-height:260px;overflow:auto;border:1px solid var(--rule);border-radius:8px;margin-top:6px;padding:0 12px}
+.key::before{content:'';display:inline-block;width:20px;border-top:2px dashed var(--soft);margin-right:8px;vertical-align:4px}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--soft);font-size:13.5px;text-align:left}
+th,td{padding:8px 0 8px 16px;border-top:1px solid var(--rule)}thead th{border-top:0}
+th:first-child,td:first-child{padding-left:0}
+.num{text-align:right;white-space:nowrap}
+tbody th{color:var(--ink);font-size:15px;line-height:1.35}tbody th span,.sub{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+tfoot th,tfoot td{font-weight:500;color:var(--ink);font-size:15px;border-top:2px solid #CECBF6}
+#list thead button{border:0;background:none;padding:4px 0;font-weight:500;color:var(--soft);white-space:nowrap;display:inline-flex;align-items:center;gap:4px}#list .num i{order:-1}#list thead button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+#list th[aria-sort] button{color:var(--ink)}#list thead i{font-style:normal;font-size:10px}
+#list th,#list td{padding-left:14px}#list tr>:first-child{padding-left:12px}#list tr>:last-child{padding-right:12px}
+#list tbody tr{cursor:pointer}#list tbody tr:hover{background:var(--page)}#list tr.on{background:var(--pale)!important;box-shadow:inset 3px 0 var(--mid)}
+#list tbody button{border:0;background:none;padding:0;text-align:left;font-weight:500;line-height:1.35}
+.on .sub,.on .flat{color:#4C477A}
+.find{display:flex;align-items:center;gap:10px}
+.find input{width:240px;min-height:40px;padding:6px 12px;border:1px solid #8883B5;border-radius:8px;background:#fff}
+.btn{min-height:40px;padding:6px 18px;border:1px solid var(--mid);border-radius:8px;background:var(--mid);color:#fff;font-weight:500}.btn:hover{background:var(--indigo)}
+.btn.line{background:none;color:var(--mid)}.btn.line:hover{background:var(--pale)}
+.none{padding:36px 0;text-align:center}.none .btn{margin-top:14px}
+
+/* allocation */
+.split{display:flex;gap:2px;height:12px;margin:4px 0 14px;border-radius:6px;overflow:hidden;forced-color-adjust:none}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:10px;forced-color-adjust:none}
+.across{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 24px}
+.across b{font-weight:500;font-size:18px;margin-right:8px}.across div{padding-left:20px;font-variant-numeric:tabular-nums}
+
+/* side lists */
+.quotes li{display:grid;grid-template-columns:minmax(0,1fr) 64px auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--rule);line-height:1.35;font-variant-numeric:tabular-nums}
+.quotes li:first-child{border-top:0}.quotes li>:last-child{text-align:right;min-width:76px}.quotes svg{display:block}
+.quotes .delta{display:block;font-size:13.5px}
+
+/* detail panel */
+.folio{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+#panel{scroll-margin-top:60px}#panel h2{font-size:20px;outline-offset:4px}
+.facts{margin-top:14px}.facts div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid var(--rule)}.facts dt{color:var(--soft)}.facts dd{text-align:right;font-variant-numeric:tabular-nums}
+#back{display:none;margin-top:14px}
+
+/* loading, empty, error */
+.bone{background:#E7E6F3;border-radius:6px;animation:breathe 1.6s ease-in-out infinite alternate}@keyframes breathe{to{opacity:.55}}
+.msg{display:grid;justify-items:center;align-content:center;gap:10px;min-height:340px;text-align:center}
+.msg p{max-width:46ch;color:var(--soft)}.msg h2{font-size:21px}.msg svg{width:44px;height:44px;fill:none;stroke:var(--mid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.msg.bad svg{stroke:var(--down)}.msg .btn{margin-top:8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+@media(max-width:1279px){
+ .in{padding:0 24px}.dash{grid-template-columns:minmax(0,1fr) 300px}.two,.folio{grid-template-columns:minmax(0,1fr)}#back{display:inline-block}
+ .hero dd{font-size:46px}.today dd{font-size:30px}.total{margin-left:0;flex-basis:100%;display:flex;gap:12px;align-items:baseline}.total dd{padding:0}
+ header .in{flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+}
+@media(max-width:960px){.dash{grid-template-columns:minmax(0,1fr)}.states{margin-left:0}.w1{display:none}.stats{grid-template-columns:1fr 1fr}.across{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){
+ .in{padding:0 16px}.card{padding:16px}.w2{display:none}.brand{width:100%}nav{width:100%}nav a{flex:1;justify-content:center;padding:0 8px}
+ .states{flex-wrap:wrap;width:100%}.group{display:flex;width:100%}.group button{flex:1;min-height:44px;padding:0 6px}
+ .hero dd{font-size:40px}.today dd{font-size:28px}.today small{font-size:17px}.stats{grid-template-columns:1fr}.across{grid-template-columns:1fr}.across li{display:flex;justify-content:space-between}
+ .find,.find input{width:100%}#list th,#list td{padding-left:8px}#list tr>:first-child{padding-left:8px}#list tr>:last-child{padding-right:4px}table,tbody th,tfoot th,tfoot td{font-size:13.5px}th,td{padding-left:8px}table .delta i{display:none}.total{flex-wrap:wrap;gap:0 12px}
+}
+@media(max-width:360px){.card{padding:14px 12px}table,tbody th,tfoot th,tfoot td,#list thead button{font-size:12px}#list th,#list td{padding-left:5px}.facts .delta{white-space:normal}.hero dd{font-size:36px
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="notice">Sample data. Design example, not a trading service or advice.</p>
+<header><div class="in">
+<a class="brand" href="https://www.axiomyra.workers.dev"><svg viewBox="10 10 80 82" aria-hidden="true"><path d="M16 84 50 18 84 84" fill="none" stroke="#EEEDFE" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="70" r="10" fill="#5DCAA5"/></svg>axiomyra</a>
+<nav aria-label="Views"><a href="#dashboard">Dashboard</a><a href="#portfolio">Portfolio overview</a></nav>
+<div class="states" role="group" aria-labelledby="sl"><span id="sl">Sample states</span><div class="group" id="states"><button data-s="normal">Normal</button><button data-s="loading">Loading</button><button data-s="empty">Empty</button><button data-s="error">Error</button></div></div>
+</div></header>
+<main id="main" class="in" tabindex="-1"><noscript>This sample needs JavaScript to draw its data.</noscript></main>
+<p id="say" class="hide" role="status"></p>
+<script src="trading-dashboard.js"></script>
+<script>
+const T=TradingDashboard,$=s=>document.querySelector(s),COLOUR={Shares:'#5B50C8',Funds:'#C07A12',Bonds:'#2A8FBF',Property:'#B0508A',Cash:'#6B7F2A'};
+const data=T.sample();
+let state='normal',range='1M',sort={key:'value',dir:'desc'},typed='',chosen='SWORLD',visit=0;
+
+// Everything on the page is built with these two helpers. Text is always added as text, never as HTML.
+const put=(n,at,kids)=>{for(const k in at||{}){const v=at[k];if(v==null||v===false)continue;if(k.startsWith('on'))n.addEventListener(k.slice(2),v);else n.setAttribute(k,v===true?'':v)}n.append(...kids.flat().filter(c=>c!=null&&c!==false));return n};
+const el=(tag,at,...kids)=>put(document.createElement(tag),at,kids),svg=(tag,at,...kids)=>put(document.createElementNS('http://www.w3.org/2000/svg',tag),at,kids);
+const say=t=>{$('#say').textContent=t};
+const date=(iso,o)=>new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...o}).format(new Date(iso+'T00:00:00Z'));
+const ARROW={up:'\u25B2',down:'\u25BC'};
+const delta=(amount,pct)=>{const d=T.direction(amount);return el('span',{class:'delta '+d},ARROW[d]&&el('i',{'aria-hidden':'true'},ARROW[d]),T.signed(amount),pct!==undefined&&el('small',{},pct===null?'':'('+T.percent(pct)+')'))};
+
+// ---- Line chart with a readout for the pointer and the arrow keys ----
+function chart(points,{name,height,axis=true,line}){
+ const day=points[0].label==='Previous close',words=p=>day?p.label:date(p.label,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+ const box=el('div',{class:'chart',tabindex:0,role:'slider','aria-label':name+'. Use the left and right arrow keys to read values','aria-valuemin':0,'aria-valuemax':points.length-1}),tip=el('div',{class:'tip',hidden:true});
+ const values=points.map(p=>p.value).concat(line??[]),steps=T.ticks(Math.min(...values),Math.max(...values),axis?4:2),lo=steps[0],hi=steps.at(-1),start=points[0].value;
+ let w=0,at=points.length-1,mark,X,Y;const left=axis?76:58,right=10,top=10,bottom=26;
+ const tick=v=>'$'+(v/100).toLocaleString('en-US',steps.some(s=>s%100)?{minimumFractionDigits:2}:{});
+ function draw(){
+  w=box.clientWidth;if(!w)return;X=i=>left+i/(points.length-1)*(w-left-right);Y=v=>top+(hi-v)/(hi-lo)*(height-top-bottom);
+  const base=height-bottom,room=Math.max(2,Math.floor((w-left)/(axis?95:75))),last=points.length-1;let marks=[];
+  if(day)marks=points.map((p,i)=>i).filter(i=>/^(10|12|14|16):00$/.test(points[i].label));
+  else if(points.length>60){marks=points.map((p,i)=>i).filter(i=>i&&points[i].label.slice(0,7)!==points[i-1].label.slice(0,7));const n=Math.ceil(marks.length/room);marks=marks.filter((m,i)=>i%n===0)}
+  else{const n=Math.ceil(last/room);for(let i=last;i>=0;i-=n)marks.unshift(i)}
+  const path=points.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.value).toFixed(1)).join('');
+  mark=svg('g',{visibility:'hidden'},svg('line',{y1:top,y2:base,stroke:'#5A5588'}),svg('circle',{r:5,fill:'#5B50C8',stroke:'#fff','stroke-width':2}));
+  box.replaceChildren(svg('svg',{viewBox:`0 0 ${w} ${height}`,height,'aria-hidden':'true'},
+   steps.map(v=>[svg('line',{x1:left,x2:w-right,y1:Y(v),y2:Y(v),stroke:'#E3E2F1'}),svg('text',{x:left-10,y:Y(v)+4,'text-anchor':'end'},tick(v))]).flat(),
+   marks.map(i=>svg('text',{x:Math.min(X(i),w-1),y:height-6,'text-anchor':X(i)>w-30?'end':'middle'},day?points[i].label:points.length>60?date(points[i].label,{month:'short'}):date(points[i].label,{day:'numeric',month:'short'}))),
+   axis&&svg('path',{d:path+`L${X(last)} ${base}L${left} ${base}Z`,fill:'#5B50C8','fill-opacity':.08}),
+   svg('path',{d:path,fill:'none',stroke:'#5B50C8','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}),
+   line!=null&&svg('line',{x1:left,x2:w-right,y1:Y(line),y2:Y(line),stroke:'#5A5588','stroke-width':1.5,'stroke-dasharray':'6 4'}),
+   svg('circle',{cx:X(last),cy:Y(points[last].value),r:5,fill:'#5B50C8',stroke:'#fff','stroke-width':2}),mark),tip);
+  if(!tip.hidden)show(at);
+ }
+ function label(i){const p=points[i],c=p.value-start;box.setAttribute('aria-valuenow',i);box.setAttribute('aria-valuetext',`${words(p)}: ${T.money(p.value)}, ${T.signed(c)} since the start`);return c}
+ function show(i){
+  at=Math.max(0,Math.min(points.length-1,i));if(!w)return;const p=points[at],c=label(at),d=T.direction(c);
+  mark.setAttribute('visibility','visible');mark.firstChild.setAttribute('x1',X(at));mark.firstChild.setAttribute('x2',X(at));mark.lastChild.setAttribute('cx',X(at));mark.lastChild.setAttribute('cy',Y(p.value));
+  tip.replaceChildren(el('b',{},T.money(p.value)),words(p),el('br'),(ARROW[d]?ARROW[d]+' ':'')+T.signed(c)+' since start');tip.hidden=false;
+  const room=tip.offsetWidth,x=X(at)+14+room>w?X(at)-14-room:X(at)+14;tip.style.left=Math.max(0,Math.min(w-room,x))+'px';
+ }
+ const hide=()=>{if(document.activeElement===box&&box.matches(':focus-visible'))return;tip.hidden=true;if(mark)mark.setAttribute('visibility','hidden')};
+ const near=e=>show(Math.round((e.clientX-box.getBoundingClientRect().left-left)/(w-left-right)*(points.length-1)));
+ box.addEventListener('pointermove',near);box.addEventListener('pointerdown',near);box.addEventListener('pointerleave',hide);
+ box.addEventListener('focus',()=>{if(box.matches(':focus-visible'))show(at)});box.addEventListener('blur',()=>{tip.hidden=true;mark&&mark.setAttribute('visibility','hidden')});
+ box.addEventListener('keydown',e=>{const big=Math.max(1,Math.round(points.length/10)),to={ArrowLeft:at-1,ArrowDown:at-1,ArrowRight:at+1,ArrowUp:at+1,PageDown:at-big,PageUp:at+big,Home:0,End:points.length-1}[e.key];if(to===undefined)return;e.preventDefault();show(to)});
+ label(at);new ResizeObserver(()=>{if(box.clientWidth!==w)draw()}).observe(box);box.style.minHeight=height+'px';return box;
+}
+const spark=h=>{const v=h.slice(-22),a=Math.min(...v),b=Math.max(...v)-a||1;return svg('svg',{width:64,height:26,viewBox:'0 0 64 26','aria-hidden':'true'},svg('polyline',{points:v.map((y,i)=>(2+i/(v.length-1)*60).toFixed(1)+','+(23-(y-a)/b*20).toFixed(1)).join(' '),fill:'none',stroke:'#7F77DD','stroke-width':1.75,'stroke-linejoin':'round','stroke-linecap':'round'}))};
+
+// ---- Dashboard ----
+function valueCard(s){
+ const card=el('section',{class:'card','aria-label':'Portfolio value'}),holder=el('div'),note=el('p',{}),table=el('div',{class:'rows',tabindex:0,role:'region','aria-label':'Chart data'}),more=el('details',{},el('summary',{},'Show chart data as a table'),table);
+ const buttons=T.RANGES.map((r,i)=>el('button',{type:'button','aria-label':['One day','One week','One month','One year'][i],onclick:()=>{range=r;fill();say('Chart shows '+['one day','one week','one month','one year'][i])}},r));
+ const rows=()=>{if(!more.open)return;const p=T.series(data,s.rows,range);table.replaceChildren(el('table',{},el('thead',{},el('tr',{},el('th',{scope:'col'},range==='1D'?'Time':'Date'),el('th',{scope:'col',class:'num'},'Portfolio value'))),el('tbody',{},p.map(x=>el('tr',{},el('td',{},range==='1D'?x.label:date(x.label,{day:'numeric',month:'short',year:'numeric'})),el('td',{class:'num'},T.money(x.value)))))))};
+ function fill(){const p=T.series(data,s.rows,range),c=T.change(p);buttons.forEach((b,i)=>b.setAttribute('aria-pressed',T.RANGES[i]===range));note.replaceChildren(el('span',{class:'soft'},{'1D':'Today','1W':'Past week','1M':'Past month','1Y':'Past year'}[range]+': '),delta(c.amount),' ',el('span',{class:T.direction(c.amount)},'('+T.percent(c.pct)+')'));holder.replaceChildren(chart(p,{name:'Portfolio value over time',height:250}));rows()}
+ more.addEventListener('toggle',rows);fill();
+ card.append(el('dl',{class:'lead'},el('div',{class:'hero'},el('dt',{},'Portfolio value'),el('dd',{},T.money(s.value))),el('div',{class:'today'},el('dt',{},'Today\u2019s profit or loss'),el('dd',{},delta(s.day,s.dayPct))),el('div',{class:'total'},el('dt',{},'Total profit or loss'),el('dd',{},delta(s.pl,s.plPct)))),
+  el('div',{class:'bar chartbar'},el('div',{},el('h2',{},'Value over time'),note),el('div',{class:'group ranges',role:'group','aria-label':'Chart range'},buttons)),holder,el('p',{class:'soft small',style:'margin-top:10px'},'Past values use today\u2019s holdings and quantities.'),more);
+ return card;
+}
+const nameCell=(r,sub)=>el('th',{scope:'row'},r.name,el('span',{},sub));
+function holdingsCard(s){
+ const all=T.sortRows(s.rows,'value','desc'),top=all.slice(0,5),rest=T.totals(all.slice(5)),line=(h,r)=>el('tr',{},h,el('td',{class:'num'},T.money(r.value)),el('td',{class:'num'},delta(r.day)),el('td',{class:'num w2'},T.share(r.share)));
+ return el('section',{class:'card'},el('div',{class:'bar'},el('h2',{},'Largest holdings'),el('a',{href:'#portfolio'},`See all ${all.length}`)),
+  el('table',{},el('caption',{class:'hide'},'Five largest holdings, the rest, and the total'),el('thead',{},el('tr',{},el('th',{scope:'col'},'Holding'),el('th',{scope:'col',class:'num'},'Value'),el('th',{scope:'col',class:'num'},'Today'),el('th',{scope:'col',class:'num w2'},'Share'))),
+   el('tbody',{},top.map(r=>line(nameCell(r,r.ticker),r)),all.length>5&&line(el('th',{scope:'row'},'Other holdings',el('span',{},`${all.length-5} more, including cash`)),rest)),el('tfoot',{},line(el('th',{scope:'row'},'Total'),s))));
+}
+const split=s=>el('div',{class:'split',role:'img','aria-label':'Allocation: '+s.types.map(t=>`${t.type} ${T.share(t.share)}`).join(', ')},s.types.filter(t=>t.share).map(t=>el('div',{style:`flex:${t.share} 0 0;background:${COLOUR[t.type]}`,title:`${t.type}: ${T.share(t.share)}, ${T.money(t.value)}`})));
+const dot=t=>el('span',{class:'dot','aria-hidden':'true',style:'background:'+COLOUR[t]});
+const allocationCard=s=>el('section',{class:'card'},el('div',{class:'bar'},el('h2',{},'Allocation by type')),split(s),el('table',{},el('caption',{class:'hide'},'Allocation by type'),el('thead',{},el('tr',{},el('th',{scope:'col'},'Type'),el('th',{scope:'col',class:'num'},'Value'),el('th',{scope:'col',class:'num'},'Share'))),
+ el('tbody',{},s.types.map(t=>el('tr',{},el('th',{scope:'row'},dot(t.type),t.type),el('td',{class:'num'},T.money(t.value)),el('td',{class:'num'},T.share(t.share))))),el('tfoot',{},el('tr',{},el('th',{scope:'row'},'Total'),el('td',{class:'num'},T.money(s.value)),el('td',{class:'num'},T.share(s.share))))));
+const quotes=(title,list,dollars)=>el('section',{class:'card'},el('div',{class:'bar'},el('h2',{},title),el('span',{class:'soft small'},'Line: past month')),el('ul',{class:'quotes'},list.map(q=>{const d=T.direction(q.price-q.prev);return el('li',{},el('div',{},q.name,el('span',{class:'sub'},q.note)),spark(q.history),el('div',{},dollars?T.money(q.price):T.money(q.price).slice(1),el('span',{class:'delta '+d},ARROW[d]&&el('i',{'aria-hidden':'true'},ARROW[d]),T.percent(T.ratio(q.price-q.prev,q.prev)))))})));
+const side=()=>el('div',{class:'stack'},quotes('Market trends',data.markets),quotes('Watchlist',data.watchlist,true));
+
+// ---- Portfolio overview ----
+const COLS=[['name','Holding'],['type','Type','w1'],['qty','Quantity','num w1'],['cost','Avg. cost','num w1'],['price','Price','num w2'],['value','Value','num'],['day','Today','num w2'],['pl','Profit or loss','num'],['share','Share','num w2']];
+const cash=r=>r.type==='Cash';
+function portfolio(s){
+ const panel=el('section',{class:'card',id:'panel','aria-labelledby':'pn'}),body=el('tbody'),foot=el('tfoot'),count=el('p',{class:'soft small',role:'status'}),none=el('div',{class:'none',hidden:true}),heads=COLS.map(([k,t,c])=>el('th',{scope:'col',class:c},el('button',{type:'button',onclick:()=>{sort={key:k,dir:sort.key===k?(sort.dir==='asc'?'desc':'asc'):k==='name'||k==='type'?'asc':'desc'};list()}},t,el('i',{'aria-hidden':'true'}))));
+ const table=el('table',{id:'list'},el('caption',{class:'hide'},'All holdings. Choose a column heading to sort, or a holding to see its details.'),el('thead',{},el('tr',{},heads)),body,foot);
+ const input=el('input',{type:'search',id:'q',autocomplete:'off',maxlength:80,placeholder:'Name, ticker or type',oninput:()=>{typed=input.value;list()}});input.value=typed;
+ function pick(t,move){
+  chosen=t;const r=s.rows.find(x=>x.ticker===t)||s.rows[0];chosen=r.ticker;
+  for(const tr of body.children){const on=tr.dataset.t===chosen;tr.classList.toggle('on',on);tr.querySelector('button').setAttribute('aria-pressed',on)}
+  const fact=(a,b)=>el('div',{},el('dt',{},a),el('dd',{},b)),h=el('h2',{id:'pn',tabindex:-1},r.name);
+  panel.replaceChildren(h,el('p',{class:'soft'},cash(r)?'Cash':`${r.ticker}, ${r.type.toLowerCase()}, ${r.sector.toLowerCase()}`),
+   el('dl',{class:'facts'},fact('Value',T.money(r.value)),fact('Today',delta(r.day,cash(r)?undefined:r.dayPct)),fact('Profit or loss',delta(r.pl,cash(r)?undefined:r.plPct)),!cash(r)&&[fact('Quantity',r.qty.toLocaleString('en-US')),fact('Price',T.money(r.price)),fact('Average cost',T.money(r.cost)),fact('Total cost',T.money(r.costTotal))],fact('Share of portfolio',T.share(r.share))),
+   ...(cash(r)?[el('p',{class:'soft small',style:'margin-top:12px'},'Cash has no price history.')]:[el('h3',{style:'font-size:15px;font-weight:500;margin:16px 0 8px'},'Price, past year'),chart(data.days.map((label,i)=>({label,value:r.history[i]})),{name:r.name+' price over the past year',height:150,axis:false,line:r.cost}),el('p',{class:'soft small key'},'Average cost '+T.money(r.cost))]),
+   el('button',{type:'button',class:'btn line',id:'back',onclick:()=>{const b=[...body.querySelectorAll('button')].find(x=>x.closest('tr').dataset.t===chosen)||input;b.focus();b.scrollIntoView({block:'center'})}},'Back to the table'));
+  if(move){say('Showing details for '+r.name);if(matchMedia('(max-width:1279px)').matches){h.focus({preventScroll:true});panel.scrollIntoView()}}
+ }
+ function list(){
+  const rows=T.sortRows(T.filterRows(s.rows,typed),sort.key,sort.dir),t=T.totals(rows),all=rows.length===s.rows.length;
+  heads.forEach((h,i)=>{const on=COLS[i][0]===sort.key;if(on)h.setAttribute('aria-sort',sort.dir==='asc'?'ascending':'descending');else h.removeAttribute('aria-sort');h.querySelector('i').textContent=on?(sort.dir==='asc'?ARROW.up:ARROW.down):''});
+  const pl=r=>[delta(r.pl),el('span',{class:'sub'},cash(r)?'\u2013':T.percent(r.plPct))];
+  body.replaceChildren(...rows.map(r=>el('tr',{'data-t':r.ticker,class:r.ticker===chosen&&'on',onclick:()=>pick(r.ticker,true)},el('th',{scope:'row'},el('button',{type:'button','aria-pressed':r.ticker===chosen},r.name),el('span',{},r.ticker)),el('td',{class:'w1'},r.type),el('td',{class:'num w1'},cash(r)?'\u2013':r.qty.toLocaleString('en-US')),el('td',{class:'num w1'},cash(r)?'\u2013':T.money(r.cost)),el('td',{class:'num w2'},cash(r)?'\u2013':T.money(r.price)),el('td',{class:'num'},T.money(r.value)),el('td',{class:'num w2'},delta(r.day)),el('td',{class:'num'},pl(r)),el('td',{class:'num w2'},T.share(r.share)))));
+  foot.replaceChildren(el('tr',{},el('th',{scope:'row'},all?'Total':'Total shown'),el('td',{class:'w1'}),el('td',{class:'w1'}),el('td',{class:'w1'}),el('td',{class:'w2'}),el('td',{class:'num'},T.money(t.value)),el('td',{class:'num w2'},delta(t.day)),el('td',{class:'num'},delta(t.pl),el('span',{class:'sub'},T.percent(t.plPct))),el('td',{class:'num w2'},T.share(t.share))));
+  count.textContent=`${rows.length} of ${s.rows.length} holdings shown`;table.hidden=!rows.length;none.hidden=!!rows.length;
+  if(!rows.length)none.replaceChildren(el('p',{},`No holding matches \u201C${typed.trim()}\u201D.`),el('button',{type:'button',class:'btn line',onclick:()=>{typed=input.value='';list();input.focus()}},'Clear the filter'));
+ }
+ list();pick(chosen);
+ const stat=(a,b)=>el('div',{},el('dt',{},a),el('dd',{},b));
+ return el('div',{class:'stack'},el('dl',{class:'card stats'},stat('Portfolio value',T.money(s.value)),stat('Today\u2019s profit or loss',delta(s.day,s.dayPct)),stat('Total profit or loss',delta(s.pl,s.plPct)),stat('Total cost, with cash',T.money(s.cost))),
+  el('section',{class:'card'},el('div',{class:'bar'},el('h2',{},'Allocation by type')),split(s),el('ul',{class:'across'},s.types.map(t=>el('li',{},el('span',{},dot(t.type),t.type),el('div',{},el('b',{},T.share(t.share)),el('span',{class:'soft'},T.money(t.value))))))),
+  el('div',{class:'folio'},el('section',{class:'card'},el('div',{class:'bar'},el('div',{},el('h2',{},'Holdings'),count),el('div',{class:'find'},el('label',{for:'q'},'Filter'),input)),table,none),panel));
+}
+
+// ---- Loading, empty and error ----
+const bone=(w,h,m=0)=>el('div',{class:'bone',style:`width:${w};height:${h}px;margin-bottom:${m}px`});
+const bones=n=>el('div',{class:'card'},bone('40%',18,20),Array.from({length:n},(_,i)=>bone(i%2?'88%':'100%',20,18)));
+const loading=v=>el('div',{'aria-hidden':'true',class:v==='portfolio'?'stack':'dash'},v==='portfolio'?[el('div',{class:'card'},bone('55%',44)),el('div',{class:'card'},bone('20%',18,16),bone('100%',12)),el('div',{class:'folio'},bones(9),bones(7))]:[el('div',{class:'stack'},el('div',{class:'card'},bone('30%',18,10),bone('55%',52,28),bone('100%',250)),el('div',{class:'two'},bones(5),bones(5))),el('div',{class:'stack'},bones(4),bones(5))]);
+const ICON={empty:'M8 14h28v22H8zM8 22h9l2 4h6l2-4h9',error:'M22 6 40 37H4zM22 18v8M22 31v.5'};
+const message=(k,title,text,label,act)=>el('section',{class:'card msg'+(k==='error'?' bad':'')},svg('svg',{viewBox:'0 0 44 44','aria-hidden':'true'},svg('path',{d:ICON[k]})),el('h2',{},title),el('p',{},text),el('button',{type:'button',class:'btn',onclick:act},label));
+const SAY={normal:'Sample data shown',loading:'Loading the sample portfolio',empty:'Sample empty state: no holdings',error:'Sample error state: the portfolio could not be loaded'};
+function setState(s,focus){state=s;const me=++visit;render();say(SAY[s]);if(focus)$('#main').focus({preventScroll:true});return me}
+const retry=()=>{const me=setState('loading',true);setTimeout(()=>{if(me===visit)setState('normal')},900)};
+
+const view=()=>location.hash==='#portfolio'?'portfolio':'dashboard';
+function render(){
+ const v=view(),title=v==='portfolio'?'Portfolio overview':'Dashboard';let body;document.title=title+' | Sample trading dashboard by Axiomyra';
+ for(const a of document.querySelectorAll('nav a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ for(const b of document.querySelectorAll('#states button'))b.setAttribute('aria-pressed',b.dataset.s===state);
+ const failed=()=>message('error','We could not load your portfolio','Your holdings have not changed. Check your connection, then try again.','Try again',retry);
+ const wrap=m=>v==='portfolio'?m:el('div',{class:'dash'},m,side());
+ try{
+  if(state==='loading')body=loading(v);
+  else if(state==='error')body=wrap(failed());
+  else{const s=T.summarise(state==='empty'?[]:data.holdings);
+   if(!s.rows.length)body=wrap(el('div',{class:'stack'},el('dl',{class:'card lead'},el('div',{class:'hero'},el('dt',{},'Portfolio value'),el('dd',{},T.money(s.value))),el('div',{class:'today'},el('dt',{},'Today\u2019s profit or loss'),el('dd',{},delta(s.day)))),message('empty','No holdings yet','When there is a first holding, its value, allocation and profit or loss appear here.','Show sample holdings',()=>setState('normal',true))));
+   else body=v==='portfolio'?portfolio(s):el('div',{class:'dash'},el('div',{class:'stack'},valueCard(s),el('div',{class:'two'},holdingsCard(s),allocationCard(s))),side())}
+ }catch(e){console.error(e);body=wrap(failed())}
+ $('#main').setAttribute('aria-busy',state==='loading');
+ $('#main').replaceChildren(el('div',{class:'head'},el('h1',{},title),el('p',{class:'soft'},'Sample close, '+date(data.asOf,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))),body);
+}
+$('#states').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setState(b.dataset.s)});
+$('.skip').addEventListener('click',e=>{e.preventDefault();$('#main').focus()});
+let shown=view();addEventListener('hashchange',()=>{if(view()===shown)return;shown=view();render();scrollTo(0,0)});
+render();
+</script>
+</body>
+</html>
